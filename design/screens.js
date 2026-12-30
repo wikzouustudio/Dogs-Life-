@@ -1,12 +1,12 @@
-/* Sentier: screens of the 2026 redesign.
+/* Pure: screens of the 2026 redesign.
    Injected inside the app closure by build.mjs. Single-letter helpers belong to the
    app bundle: i = translate, c = escape, M = icons, te = categories, Q = "HH:MM" to minutes. */
-const snOn = () => document.documentElement.dataset.skin === "sentier";
+const snOn = () => document.documentElement.dataset.skin === "pure";
 
 const SN_TXT = {
-  "Sentier": { en: "Trail", de: "Wanderweg", it: "Sentiero", es: "Sendero", pt: "Trilho", nl: "Wandelpad", pl: "Szlak", hr: "Staza", ru: "Тропа", zh: "步道", ja: "トレイル", ko: "산책길" },
-  "Bleu et jaune, les couleurs que voit votre chien": { en: "Blue and yellow, the colours your dog sees", de: "Blau und Gelb, die Farben, die Ihr Hund sieht", it: "Blu e giallo, i colori che vede il tuo cane", es: "Azul y amarillo, los colores que ve tu perro", pt: "Azul e amarelo, as cores que o seu cão vê", nl: "Blauw en geel, de kleuren die je hond ziet", pl: "Niebieski i żółty, kolory, które widzi twój pies", hr: "Plava i žuta, boje koje vaš pas vidi", ru: "Синий и жёлтый: цвета, которые видит ваша собака", zh: "蓝与黄，狗狗能看见的颜色", ja: "青と黄色、愛犬に見える色", ko: "파랑과 노랑, 강아지가 보는 색" },
-  "Design Sentier activé": { en: "Trail design on", de: "Design Wanderweg aktiviert", it: "Design Sentiero attivato", es: "Diseño Sendero activado", pt: "Design Trilho ativado", nl: "Ontwerp Wandelpad ingeschakeld", pl: "Włączono styl Szlak", hr: "Dizajn Staza uključen", ru: "Дизайн «Тропа» включён", zh: "已启用步道设计", ja: "トレイルデザインをオンにしました", ko: "산책길 디자인을 켰습니다" },
+  "Épuré": { en: "Clean", de: "Klar", it: "Essenziale", es: "Limpio", pt: "Limpo", nl: "Helder", pl: "Czysty", hr: "Čisto", ru: "Чистый", zh: "简洁", ja: "クリーン", ko: "깔끔하게" },
+  "Simple et clair": { en: "Simple and clear", de: "Einfach und übersichtlich", it: "Semplice e chiaro", es: "Simple y claro", pt: "Simples e claro", nl: "Eenvoudig en duidelijk", pl: "Prosty i przejrzysty", hr: "Jednostavno i jasno", ru: "Просто и понятно", zh: "简单清晰", ja: "シンプルで見やすい", ko: "단순하고 명확하게" },
+  "Design Épuré activé": { en: "Clean design on", de: "Design Klar aktiviert", it: "Design Essenziale attivato", es: "Diseño Limpio activado", pt: "Design Limpo ativado", nl: "Ontwerp Helder ingeschakeld", pl: "Włączono styl Czysty", hr: "Dizajn Čisto uključen", ru: "Чистый дизайн включён", zh: "已启用简洁设计", ja: "クリーンデザインをオンにしました", ko: "깔끔한 디자인을 켰습니다" },
 };
 const snT = (s) => (Ce === "fr" ? s : (SN_TXT[s] && (SN_TXT[s][Ce] || SN_TXT[s].en)) || i(s));
 
@@ -15,7 +15,7 @@ const snIn = (min) => {
   return h ? h + " h" + (m ? " " + String(m).padStart(2, "0") : "") : m + " min";
 };
 
-/* The task to put on the signpost. When nothing is coming up but something was missed,
+/* The task to put forward. When nothing is coming up but something was missed,
    the oldest missed task is shown instead of leaving the panel empty. */
 function snNext(day, now) {
   const open = day.tasks.filter((t) => !day.done[t.key]);
@@ -27,69 +27,62 @@ function snWeek(v) {
   let h = "";
   for (let k = 0; k < 7; k++) {
     const dt = Oe(v.monday, k), ds = I(dt), day = ga(ds), past = ds <= v.today && day.total;
-    h += `<button class="dayb ${ds === v.today ? "today" : ""} ${ds === v.sel ? "sel" : ""}" data-act="selday" data-d="${ds}" ${ds === v.sel ? 'aria-current="date"' : ""} aria-label="${c(Ne(dt, { weekday: "long", day: "numeric", month: "long" }))}"><span class="l">${c(names[dt.getDay()])}</span><span class="n num">${dt.getDate()}</span><span class="sn-daybar">${past ? `<i style="width:${Math.round(day.pct * 100)}%"></i>` : ""}</span></button>`;
+    h += `<button class="dayb ${ds === v.today ? "today" : ""} ${ds === v.sel ? "sel" : ""}" data-act="selday" data-d="${ds}" ${ds === v.sel ? 'aria-current="date"' : ""} aria-label="${c(Ne(dt, { weekday: "long", day: "numeric", month: "long" }))}"><span class="l">${c(names[dt.getDay()].slice(0, Ce === "fr" || Ce === "en" ? 1 : 2))}</span><span class="n num">${ds !== v.sel && past ? An(day.pct, 38, 3, "var(--accent)") : ""}<span>${dt.getDate()}</span></span></button>`;
   }
   return `<div class="week sn-week"><button class="nav" data-act="week" data-n="-7" aria-label="${i("Semaine précédente")}">${M.chevL}</button><div class="days">${h}</div><button class="nav" data-act="week" data-n="7" aria-label="${i("Semaine suivante")}">${M.chevR2}</button></div>`;
 }
 
-function snRing(v) {
-  const from = v.anim && v.anim.day === v.sel ? v.anim.from : null, r = v.day;
-  return `<div class="sum sn-ring">${An(r.pct, 92, 9, "var(--sn-go)", from)}${un("celebrate") && d.celebrate.day === v.sel ? Ud() : ""}<div class="sn-ring-n num"><b class="${v.anim && v.anim.day === v.sel ? "bump" : ""}">${r.n}</b><small>/${r.total}</small></div></div>`;
+/* Three activity rings: walks, meals, everything else. Categories absent from the day are left out. */
+function snGroups(day) {
+  const g = [["balade", te.balade.label, "var(--green)", (t) => t.cat === "balade"], ["repas", "Repas", "var(--orange)", (t) => t.cat === "repas"], ["autre", "Soins", "var(--blue)", (t) => t.cat !== "balade" && t.cat !== "repas"]];
+  return g.map(([k, l, color, f]) => { const ts = day.tasks.filter(f); return { k, l, color, t: ts.length, n: ts.filter((t) => day.done[t.key]).length }; }).filter((x) => x.t);
 }
-
-function snSign(v) {
+function snRings(v, groups) {
+  const S = 116, W = 13;
+  return `<div class="sn-rings"><svg viewBox="0 0 ${S} ${S}" aria-hidden="true">${(groups.length ? groups : [{ color: "var(--fg3)", n: 0, t: 1 }]).map((g, k) => {
+    const r = (S - W) / 2 - k * (W + 2.5), L = 2 * Math.PI * r, p = g.n / g.t;
+    return `<g transform="rotate(-90 ${S / 2} ${S / 2})" fill="none" stroke="${g.color}" stroke-width="${W}"><circle cx="${S / 2}" cy="${S / 2}" r="${r}" opacity=".18"/>${p ? `<circle class="sn-arc" cx="${S / 2}" cy="${S / 2}" r="${r}" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${(L * (1 - p)).toFixed(1)}"/>` : ""}</g>`;
+  }).join("")}</svg>${un("celebrate") && d.celebrate.day === v.sel ? Ud() : ""}</div>`;
+}
+function snUpNext(v) {
   const r = v.day;
-  if (!v.isToday)
-    return `<div class="sn-sign quiet"><div class="sn-sign-m"><b class="sn-sign-t">${r.total ? c(i(r.n === r.total ? "Tout est fait" : "{n} restante(s)", { n: r.total - r.n })) : i("Rien de prévu ce jour-là.")}</b></div></div>`;
+  if (!v.isToday) return "";
   const t = snNext(r, v.now);
-  if (!t)
-    return `<div class="sn-sign ${r.total ? "alldone" : "quiet"}"><div class="sn-sign-m"><b class="sn-sign-t">${i(r.total ? "Tout est fait pour aujourd'hui." : "Rien de prévu ce jour-là.")}</b></div></div>`;
+  if (!t) return r.total ? `<div class="sn-next"><i class="sn-app" style="--c:var(--green)">${M.tick}</i><div class="main"><div class="t">${i("Tout est fait pour aujourd'hui.")}</div></div></div>` : "";
   const diff = Q(t.time) - v.now, late = diff <= -30, cat = te[t.cat] || te.autre;
   const when = late ? i("En retard") : diff <= 0 ? i("maintenant") : i("dans {t}", { t: snIn(diff) });
-  return `<div class="sn-sign ${late ? "late" : ""}"><div class="sn-sign-m" data-act="jump" data-to="task-${c(t.key)}" role="button" tabindex="0"><span class="sn-sign-h num">${c(t.time)}</span><b class="sn-sign-t"><i class="sn-ic">${cat.icon}</i><span>${c(t.title)}</span></b><span class="sn-sign-w">${c(when)}</span></div>${Ta() ? `<button class="hx-tick sn-tick" data-act="toggle" data-k="${c(t.key)}" aria-label="${i("Marquer comme fait")} : ${c(t.title)}">${M.tick}</button>` : ""}</div>`;
+  return `<div class="sn-next"><i class="sn-app" style="--c:${cat.color}">${cat.icon}</i><div class="main" data-act="jump" data-to="task-${c(t.key)}" role="button" tabindex="0"><div class="t">${c(t.title)}</div><div class="s ${late ? "late" : ""}"><span class="num">${c(t.time)}</span>, ${c(when)}</div></div>${Ta() ? `<button class="sn-done" data-act="toggle" data-k="${c(t.key)}" aria-label="${i("Marquer comme fait")} : ${c(t.title)}">${i("Fait")}</button>` : ""}</div>`;
+}
+function snSummary(v) {
+  const r = v.day, groups = snGroups(r);
+  return `<div class="card hx sn-sum"><div class="sum">${snRings(v, groups)}<div class="sn-leg">${groups.length ? groups.map((g) => `<div style="--c:${g.color}"><span>${i(g.l)}</span><b class="num">${g.n}<small>/${g.t}</small></b></div>`).join("") : `<p>${i("Rien de prévu ce jour-là.")}</p>`}</div></div>${snUpNext(v)}</div>`;
 }
 
-/* The lead: one continuous line from the handle to the dog. The gap between two tasks
-   grows with the time between them, so the rhythm of the day is visible. */
-const SN_X = [26, 38, 30, 16, 22, 36];
-const snGap = (a, b) => Math.max(6, Math.min(54, Math.round((b - a) / 5.5)));
-const snSeg = (x1, x2, cls, inner) =>
-  `<span class="sn-seg ${cls}" aria-hidden="true"><svg viewBox="0 0 52 100" preserveAspectRatio="none"><path d="M${x1} 0C${x1} 52 ${x2} 48 ${x2} 100" vector-effect="non-scaling-stroke"/></svg>${inner || ""}</span>`;
-
-function snLead(v) {
+function snList(v) {
   const r = v.day;
   const list = r.tasks.filter((t) => (!d.catF || t.cat === d.catF) && (!d.mine || !Be || t.who === Be || !t.who));
   if (!list.length)
     return `<div class="card empty">${i("Rien de prévu ce jour-là.")}${ce() ? `<br><button class="btn ghost" style="margin-top:12px" data-act="go" data-tab="planning">${i("Organiser la routine")}</button>` : ""}</div>`;
-  const clock = Ue(v.date), X = (k) => SN_X[k % SN_X.length];
-  const nowTag = (pct, x) => `<em class="sn-now num" style="top:${pct}%;left:${x}px">${c(clock)}</em>`;
-  const next = v.isToday ? snNext(r, v.now) : null;
-  const first = Q(list[0].time), last = Q(list[list.length - 1].time);
-  let h = `<div class="sn-row sn-start" aria-hidden="true" style="--x:${X(0)}px;--gap:18px"><svg class="sn-handle" viewBox="0 0 40 40"><path d="M20 38C6 30 5 6 20 4c15 2 14 26 0 34Z"/></svg>${v.isToday && v.now < first ? snSeg(20, X(0), "", nowTag(60, (20 + X(0)) / 2)) : snSeg(20, X(0), "done")}</div>`;
-  list.forEach((t, k) => {
-    const done = r.done[t.key], cat = te[t.cat] || te.autre, at = Q(t.time), end = k === list.length - 1;
-    const nAt = end ? at + 100 : Q(list[k + 1].time), x = X(k), nx = end ? 26 : X(k + 1);
-    const late = (!done && v.isToday && at + 30 < v.now) || (!done && v.sel < v.today);
-    const here = v.isToday && v.now >= at && (end ? true : v.now < nAt);
-    const past = v.sel < v.today || (v.isToday && (end ? false : v.now >= nAt));
-    const edge = Math.min(50, 3100 / (58 + snGap(at, nAt)));
-    const pct = end ? 50 : Math.max(edge, Math.min(100 - edge, ((v.now - at) / Math.max(1, nAt - at)) * 100));
+  const row = (t) => {
+    const done = r.done[t.key], cat = te[t.cat] || te.autre;
+    const late = (!done && v.isToday && Q(t.time) + 30 < v.now) || (!done && v.sel < v.today);
     const who = done ? done.byName || (done.by ? ll(done.by) : "") : "";
     const planned = (t.extra && K.extras[t.xid] && K.extras[t.xid].planned) || t.time;
     const moved = done && done.at && done.at !== planned;
     const pop = un("pop"), isPop = pop && pop.key === t.key && pop.day === v.sel;
     const sub = done
       ? `<span class="ok" ${Ta() ? `data-act="tickTime" data-k="${c(t.key)}" role="button" tabindex="0"` : ""}>${done.at ? i("Fait à {t}", { t: c(done.at) }) : i("Fait")}</span>${who ? " " + i("par {w}", { w: c(who) }) : ""}${moved ? ", " + i("prévu {t}", { t: c(planned) }) : ""}`
-      : (late ? `<span class="sn-late">${i("En retard")}</span>` : "") + (t.detail ? (late ? ", " : "") + c(t.detail) : "");
+      : [late ? `<span class="sn-late">${i("En retard")}</span>` : "", t.detail ? c(t.detail) : ""].filter(Boolean).join(", ");
     const time = done && done.at ? done.at : t.time;
-    h += `<div class="task sn-row ${done ? "done" : ""} ${late ? "is-late" : ""} ${next && next.key === t.key ? "is-next" : ""} ${isPop && done ? "flash" : ""}" id="task-${c(t.key)}" style="--x:${x}px;--gap:${end ? (here ? 36 : 16) : snGap(at, nAt)}px;--c:${cat.color}">
-      ${done && Ta() ? `<button class="time num tt-edit" data-act="tickTime" data-k="${c(t.key)}" aria-label="${i("Changer l'heure")} : ${c(t.title)}">${c(time)}</button>` : `<span class="time num">${c(time)}</span>`}
-      <span class="sn-rail">${snSeg(x, nx, past || (done && (end || r.done[list[k + 1].key])) ? "done" : here ? "half" : "", here ? nowTag(pct, x + (nx - x) * pct / 100) : "")}<i class="sn-node">${cat.icon}</i></span>
-      <div class="main" ${t.extra && ce() ? `data-act="extraEdit" data-id="${c(t.xid)}" role="button" tabindex="0"` : ""}><div class="t">${c(t.title)}${t.extra ? ` <span class="xtra">${i("Extra")}</span>` : ""}</div>${sub ? `<div class="s">${sub}</div>` : ""}</div>${da(sa(t.who), 26)}
+    return `<div class="task sn-row ${done ? "done" : ""} ${late ? "is-late" : ""} ${isPop && done ? "flash" : ""}" id="task-${c(t.key)}"><i class="sn-app" style="--c:${cat.color}">${cat.icon}</i>
+      <div class="main" ${t.extra && ce() ? `data-act="extraEdit" data-id="${c(t.xid)}" role="button" tabindex="0"` : ""}><div class="t">${c(t.title)}${t.extra ? ` <span class="xtra">${i("Extra")}</span>` : ""}</div>${sub ? `<div class="s">${sub}</div>` : ""}</div>
+      ${da(sa(t.who), 22)}${done && Ta() ? `<button class="time num tt-edit" data-act="tickTime" data-k="${c(t.key)}" aria-label="${i("Changer l'heure")} : ${c(t.title)}">${c(time)}</button>` : `<span class="time num">${c(time)}</span>`}
       <button class="check ${done ? "on" : ""} ${isPop ? (done ? "pop" : "unpop") : ""}" data-act="toggle" data-k="${c(t.key)}" aria-pressed="${done ? "true" : "false"}" aria-label="${i(done ? "Annuler" : "Marquer comme fait")} : ${c(t.title)}" ${Ta() ? "" : "disabled"}><span>${done ? Od : ""}</span></button></div>`;
-  });
-  const dog = le() || {};
-  return `<div class="sn-lead">${h}<div class="sn-row sn-end" style="--x:26px"><span class="time"></span><span class="sn-rail">${Oi(dog)}</span><div class="main"><div class="t">${c(dog.name || i("Votre chien"))}</div></div></div></div>`;
+  };
+  return [["Matin", 0, 660], ["Midi", 660, 840], ["Après-midi", 840, 1080], ["Soir", 1080, 1440]].map(([name, a, b]) => {
+    const part = list.filter((t) => Q(t.time) >= a && Q(t.time) < b);
+    return part.length ? `<h3 class="period">${i(name)}</h3><div class="card sn-tasks">${part.map(row).join("")}</div>` : "";
+  }).join("");
 }
 
 function snToday(v) {
@@ -103,12 +96,12 @@ function snToday(v) {
     ? `<button class="card wk-cta wk-today" data-act="go" data-tab="sante/semaine"><span class="ico" style="--c:var(--accent)">${M.cal || ""}</span><div class="main"><div class="t">${i(new Date().getDay() === 0 ? "Le bilan de la semaine est prêt" : "Le bilan de la semaine dernière")}</div><div class="s">${i("Moyennes, tendances et un programme adapté pour la semaine prochaine")}</div></div><span class="chev">${M.chevR}</span></button>`
     : "";
   return `${pl()}${jt()}
-  <div class="top sn-top"><div><h1>${c(v.title)}</h1><div class="sn-date">${c(v.sub)}</div></div>${v.isToday ? "" : `<button class="btn ghost" data-act="selday" data-d="${v.today}">${i("Aujourd'hui")}</button>`}<button class="dogbtn" data-act="dogMenu" aria-label="${i("Mes chiens")}">${Oi(v.dog)}${qn().length > 1 ? `<span class="dogbtn-n">${qn().length}</span>` : ""}</button></div>
+  <div class="top sn-top"><div><div class="sn-date">${c(v.sub)}</div><h1>${c(v.title)}</h1></div>${v.isToday ? "" : `<button class="btn ghost" data-act="selday" data-d="${v.today}">${i("Aujourd'hui")}</button>`}<button class="dogbtn" data-act="dogMenu" aria-label="${i("Mes chiens")}">${Oi(v.dog)}${qn().length > 1 ? `<span class="dogbtn-n">${qn().length}</span>` : ""}</button></div>
   <div class="sn-today">
     <div class="sn-a">
       ${snWeek(v)}
       ${v.isToday ? Fc(v.dog) : ""}
-      <div class="hx sn-hero">${snRing(v)}${snSign(v)}</div>
+      ${snSummary(v)}
       ${v.isToday ? ru() : ""}
       ${v.isToday ? Ch() : ""}
       ${clean(v.alerts)}
@@ -117,7 +110,7 @@ function snToday(v) {
     <div class="sn-c">
       <div class="sec-h hx-h" id="prog-h"><h2>${i(v.isToday ? "Programme du jour" : "Programme")}</h2>${ce() ? `<button class="hx-add" data-act="extraAdd" data-d="${v.sel}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>${i("Extra")}</button>` : ""}</div>
       ${filters}${v.cats ? `<div class="catstats sn-cats">${v.cats}</div>` : ""}
-      <div id="timeline">${snLead(v)}</div>
+      <div id="timeline">${snList(v)}</div>
     </div>
     <div class="sn-b">${review}${Jp()}${v.eod}</div>
   </div>`;
@@ -135,12 +128,12 @@ function snSpark(pts) {
 
 function snHealth(v) {
   const tile = (sub, color, icon, name, big, note, warn, extra) =>
-    `<button class="sn-tile ${warn ? "warn" : ""} ${extra ? "wide" : ""}" data-act="goSub" data-tab="sante" data-sub="${sub}" style="--c:${color}"><span class="sn-tile-h"><i class="sn-ic">${icon}</i>${c(name)}</span><span class="sn-tile-v">${big}</span>${note ? `<span class="sn-tile-s">${note}</span>` : ""}${extra || ""}</button>`;
+    `<button class="sn-tile ${warn ? "warn" : ""} ${extra ? "wide" : ""}" data-act="goSub" data-tab="sante" data-sub="${sub}" style="--c:${color}"><span class="sn-tile-h"><i class="sn-ic">${icon}</i><span>${c(name)}</span></span><span class="sn-tile-v">${big}</span>${note ? `<span class="sn-tile-s">${note}</span>` : ""}${extra || ""}</button>`;
   const num = (n, u) => `<b class="num">${n}</b> <small>${u}</small>`, txt = (s) => `<b class="txt">${s}</b>`;
   const due = v.vax, soon = due && (due.status === "late" || due.status === "soon"), care = ih();
   const careLate = care > 0 && nt.some((y) => { const k = Zs(y); return k.due && !k.never && k.left < 0; });
   return `${jt()}${Pi(i("Santé"), v.dog.name)}
-  ${soon ? `<button class="sn-sign sn-care ${due.status === "late" ? "late" : ""}" data-act="vaxSheet" data-c="${due.code}"><span class="sn-sign-m"><b class="sn-sign-t"><i class="sn-ic">${(si[due.ty] || si.autre).icon}</i><span>${c(i(due.t))}</span></b><span class="sn-sign-w">${c(Un(due.due))}</span></span></button>` : ""}
+  ${soon ? `<div class="card list sn-care"><button class="row" data-act="vaxSheet" data-c="${due.code}"><i class="sn-app" style="--c:${due.status === "late" ? "var(--red)" : (si[due.ty] || si.autre).color}">${(si[due.ty] || si.autre).icon}</i><div class="main"><div class="t">${c(i(due.t))}</div><div class="s ${due.status === "late" ? "late" : ""}">${c(Un(due.due))}</div></div><span class="chev">${M.chevR}</span></button></div>` : ""}
   <div class="sn-tiles">
     ${tile("croissance", "var(--accent)", M.dna, i("Croissance"), v.w ? num(qa(v.w.kg), "kg") : txt(i("Aucune pesée")), v.growth ? i(v.growth.st === "ok" ? "Dans le repère" : v.growth.st === "low" ? "Un peu en dessous du repère" : "Un peu au-dessus du repère") : v.w ? c(Ne(de(v.w.date), { day: "numeric", month: "short" })) : "", false, snSpark(v.weights) || " ")}
     ${tile("traitements", "var(--pink)", M.pill, i("Traitements"), v.meds.length ? num(v.meds.length, i("en cours")) : txt(i("Aucun en cours")), v.doses.length ? i("{a}/{b} prises aujourd'hui", { a: v.dosesDone, b: v.doses.length }) : "")}

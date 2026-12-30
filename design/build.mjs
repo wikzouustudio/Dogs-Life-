@@ -1,4 +1,4 @@
-// Rebuilds the site with the Sentier design on top of the last upstream release.
+// Rebuilds the site with the Pure design on top of the last upstream release.
 // Usage: node design/build.mjs [upstream git ref]   (needs esbuild: npm i --no-save esbuild)
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -31,10 +31,10 @@ const app = patch(String(up(APP)), [
   // Appearance settings: three looks, palettes for the two coloured ones
   [`rl=()=>{const e=${LOOK}==="classic"?"classic":"aurora"`, `rl=()=>{const e=${LOOK}`],
   ['return(e==="aurora"?`<div class="pal-pick"', 'return(e!=="classic"?`<div class="pal-pick"'],
-  ['[["aurora","a","Aurora","Nouveau design lumineux"]', '[["sentier","s",snT("Sentier"),snT("Bleu et jaune, les couleurs que voit votre chien")],["aurora","a","Aurora","Nouveau design lumineux"]'],
-  [`case"skin":{const n=a.dataset.v==="classic"?"classic":"aurora";`, `case"skin":{const n=["classic","aurora"].includes(a.dataset.v)?a.dataset.v:"sentier";`],
+  ['[["aurora","a","Aurora","Nouveau design lumineux"]', '[["pure","s",snT("Épuré"),snT("Simple et clair")],["aurora","a","Aurora","Nouveau design lumineux"]'],
+  [`case"skin":{const n=a.dataset.v==="classic"?"classic":"aurora";`, `case"skin":{const n=["classic","aurora"].includes(a.dataset.v)?a.dataset.v:"pure";`],
   ['localStorage.setItem("dl-skin",n),localStorage.setItem("dl-style-asked","1")', 'localStorage.setItem("dl-look",n),localStorage.setItem("dl-style-asked","1")'],
-  ['q(i(n==="aurora"?"Design Aurora activé":"Design classique activé"))', 'q(n==="sentier"?snT("Design Sentier activé"):i(n==="aurora"?"Design Aurora activé":"Design classique activé"))'],
+  ['q(i(n==="aurora"?"Design Aurora activé":"Design classique activé"))', 'q(n==="pure"?snT("Design Épuré activé"):i(n==="aurora"?"Design Aurora activé":"Design classique activé"))'],
   // The old Aurora/Classic chooser no longer interrupts the first launch
   ["function Ku(){", "function Ku(){return!0;"],
   // Growth chart: at most seven age labels, so they stop overlapping after two years
@@ -44,16 +44,17 @@ const app = patch(String(up(APP)), [
 ], "app");
 
 const boot = patch(String(up(BOOT)), [
-  ['var k=localStorage.getItem("dl-skin");document.documentElement.dataset.skin=k==="classic"?"classic":"aurora";', 'var k=localStorage.getItem("dl-look");document.documentElement.dataset.skin=k==="classic"||k==="aurora"?k:"sentier";'],
-  ['document.documentElement.dataset.skin="aurora"', 'document.documentElement.dataset.skin="sentier"'],
+  ['var k=localStorage.getItem("dl-skin");document.documentElement.dataset.skin=k==="classic"?"classic":"aurora";', 'var k=localStorage.getItem("dl-look");document.documentElement.dataset.skin=k==="classic"||k==="aurora"?k:"pure";'],
+  ['document.documentElement.dataset.skin="aurora"', 'document.documentElement.dataset.skin="pure"'],
+  ['p&&(document.documentElement.dataset.pal=p)', 'document.documentElement.dataset.pal=p||"ocean"'],
   ["!sa&&!matchMedia", '!sa&&!localStorage.getItem("dl-film")&&!matchMedia'],
 ], "boot");
 
 const media = {};
-for (const f of ["text", "cond"]) for (const s of ["latin", "latin-ext", "cyrillic"]) media[`${f}-${s}`] = put("media", "woff2", readFileSync(join(here, `fonts/${f}-${s}.woff2`)));
-const DARK = `--bg:#0b1738;--card:#16264f;--fg:#eef3ff;--fg2:#a9b8da;--fg3:#6f80a8;--sep:#263763;--fill:#1d2f5d;--fill2:#2a3d70;--sn-go:var(--sn-go-d);--accent:var(--sn-ink-d);--accent-soft:color-mix(in srgb,var(--sn-ink-d) 15%,transparent);--green:#8aabff;--orange:#ffc629;--teal:#6fcdf2;--purple:#b3bfe8;--pink:#ff8fb0;--red:#ff8d98;--blue:#8aabff;--gray:#9aa9cc;--bar:#16264f;--sn-rope:#3b5089;--sn-tile:#2443a8;--seg-on:#4b64a8;--studio-a:#3a56a8;--studio-b:#1b2d5b;color-scheme:dark`;
+for (const f of ["text"]) for (const s of ["latin", "latin-ext", "cyrillic"]) media[`${f}-${s}`] = put("media", "woff2", readFileSync(join(here, `fonts/${f}-${s}.woff2`)));
+const DARK = `--bg:#000;--card:#1c1c1e;--fg:#fff;--fg2:#a1a1a8;--fg3:#5c5c61;--sep:#38383a;--fill:#2c2c2e;--fill2:#3a3a3c;--sn-go:var(--sn-go-d);--accent:var(--sn-ink-d);--accent-soft:color-mix(in srgb,var(--sn-ink-d) 18%,transparent);--green:#30d158;--orange:#ff9f0a;--teal:#40c8e0;--purple:#bf5af2;--pink:#ff375f;--red:#ff6961;--blue:#0a84ff;--gray:#98989d;--bar:rgba(22,22,24,.78);--seg-on:#636366;--studio-a:#2c2c2e;--studio-b:#1c1c1e;color-scheme:dark`;
 const css = readFileSync(join(here, "theme.css"), "utf8")
-  .replace("@@DARK@@", `@media(prefers-color-scheme:dark){:root[data-skin="sentier"]:not([data-theme="light"]){${DARK}}}:root[data-skin="sentier"][data-theme="dark"]{${DARK}}@media(prefers-color-scheme:dark){:root[data-skin="sentier"]:not([data-theme="light"]) :is(.sheet,.tuto-card,.notif){${DARK};--card:#1b2d5b;--fill:#223668}}:root[data-skin="sentier"][data-theme="dark"] :is(.sheet,.tuto-card,.notif){${DARK};--card:#1b2d5b;--fill:#223668}`)
+  .replace("@@DARK@@", `@media(prefers-color-scheme:dark){:root[data-skin="pure"]:not([data-theme="light"]){${DARK}}}:root[data-skin="pure"][data-theme="dark"]{${DARK}}@media(prefers-color-scheme:dark){:root[data-skin="pure"]:not([data-theme="light"]) :is(.sheet,.tuto-card,.notif){${DARK};--bg:#1c1c1e;--card:#2c2c2e;--fill:#3a3a3c;--fill2:#48484a}}:root[data-skin="pure"][data-theme="dark"] :is(.sheet,.tuto-card,.notif){${DARK};--bg:#1c1c1e;--card:#2c2c2e;--fill:#3a3a3c;--fill2:#48484a}`)
   .replace(/@@([\w-]+)@@/g, (_, k) => media[k].split("/").pop());
 
 const old = existsSync(join(here, "built.json")) ? JSON.parse(readFileSync(join(here, "built.json"), "utf8")) : [];
@@ -61,15 +62,13 @@ const out = { app: put("js", "js", app), boot: put("js", "js", boot), css: put("
 html = html.replaceAll(APP, out.app).replaceAll(BOOT, out.boot);
 html = patch(html, [
   ['</head>', `<link rel="stylesheet" href="${out.css}"></head>`],
-  [/<link rel="preload" href="static\/media\/[^"]+\.woff2"[^>]*>/.exec(html)[0], ["text-latin", "cond-latin"].map((k) => `<link rel="preload" href="${media[k]}" as="font" type="font/woff2" crossorigin>`).join("")],
-  ['content="#F2F2F7" media', 'content="#E6EDF7" media'],
-  ['content="#000000" media', 'content="#0B1738" media'],
+  [/<link rel="preload" href="static\/media\/[^"]+\.woff2"[^>]*>/.exec(html)[0], ""],
 ], "index.html");
 sw = sw.replaceAll(APP, out.app).replaceAll(BOOT, out.boot);
 sw = patch(sw, [[/CACHE="[^"]+"/.exec(sw)[0], `CACHE="dl-${hash(app + boot + css + html)}"`], ["SHELL=[", `SHELL=[${[out.css, ...Object.values(media)].map((f) => `"${f}"`).join(",")},`]], "sw.js");
 writeFileSync(join(root, "index.html"), html);
 writeFileSync(join(root, "sw.js"), sw);
-writeFileSync(join(root, "manifest.webmanifest"), String(up("manifest.webmanifest")).replaceAll("#F2F2F7", "#E6EDF7"));
+writeFileSync(join(root, "manifest.webmanifest"), String(up("manifest.webmanifest")));
 const now = [...Object.values(out), ...Object.values(media)];
 for (const f of [...old, APP, BOOT]) if (!now.includes(f)) rmSync(join(root, f), { force: true });
 writeFileSync(join(here, "built.json"), JSON.stringify(now, null, 2) + "\n");
